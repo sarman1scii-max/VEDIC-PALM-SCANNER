@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vedic Palm Scanner — AI सामुद्रिक शास्त्र एवं हस्तरेखा</title>
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://razorpay.com"></script>
 <style>
 body { background:radial-gradient(circle at top, #1f1740 0%, #090712 80%); color:#f3f1f8; font-family:sans-serif; padding:15px; margin:0; }
 .container { max-width:920px; margin:auto; }
@@ -19,7 +19,6 @@ label { display:block; color:#f5b942; font-weight:bold; margin-bottom:5px; font-
 select, input { width:100%; padding:11px; border-radius:8px; border:1px solid #382f63; background:#0c091a; color:#fff; font-size:15px; box-sizing:border-box; }
 .upbox { border:2px dashed rgba(245,185,66,0.4); border-radius:10px; padding:15px; text-align:center; background:#0c091a; }
 .upbox img { max-height:140px; margin:10px auto 0; display:none; border-radius:8px; border:1px solid #f5b942; }
-.img-note { font-size:12px; color:#4ade80; margin-top:6px; display:none; }
 .btn-main { width:100%; padding:15px; background:linear-gradient(135deg, #d9931e, #f5b942); color:#000; font-weight:bold; font-size:17px; border:none; border-radius:10px; cursor:pointer; margin-top:10px; }
 .btn-main:disabled { opacity:0.6; }
 #loader { display:none; text-align:center; color:#f5b942; margin:25px 0; padding:20px; background:#141026; border-radius:12px; border:1px solid #f5b942; font-size:17px; }
@@ -39,39 +38,26 @@ select, input { width:100%; padding:11px; border-radius:8px; border:1px solid #3
 .plan-price { font-size:24px; font-weight:bold; color:#4ade80; margin:6px 0; }
 .plan-desc { font-size:12px; color:#a89fc7; margin-bottom:12px; }
 .btn-plan { width:100%; padding:10px; background:#22c55e; color:#fff; font-weight:bold; border:none; border-radius:7px; cursor:pointer; }
-footer { text-align:center; margin-top:40px; padding:20px 0; border-top:1px solid rgba(245,185,66,0.25); font-size:13px; color:#a89fc7; }
+footer { text-align:center; margin-top:40px; padding:20px; border-top:1px solid rgba(245,185,66,0.25); font-size:13px; color:#a89fc7; }
 footer a { color:#f5b942; margin:0 10px; text-decoration:none; }
-.pdf-top-header { display: none; }
 @media print {
-  .pdf-top-header { display: block !important; text-align: right; font-size: 13px; font-weight: bold; color: #000; border-bottom: 1px solid #999; padding-bottom: 5px; margin-bottom: 10px; }
   body { background:#fff !important; color:#000 !important; }
-  .card, .bar, .paywall, #loader, #historySection, footer, button, .btn-main, .btn-sm { display:none !important; }
-  .res-card { background:#fff !important; color:#000 !important; border:1px solid #ccc; border-left:4px solid #000; break-inside: avoid !important; page-break-inside: avoid !important; }
+  .card, .bar, .paywall, #loader, footer { display:none !important; }
+  .res-card { background:#fff !important; color:#000 !important; border:1px solid #ccc; border-left:4px solid #000; }
   .res-card h3 { color:#000 !important; }
   .blur { filter:none !important; opacity:1 !important; }
 }
-.pdf-top-header { display: none; }
-@media print {
-  .pdf-top-header { display: block !important; text-align: right; font-size: 13px; font-weight: bold; color: #000; border-bottom: 1px solid #999; padding-bottom: 5px; margin-bottom: 10px; }
-  body { background:#fff !important; color:#000 !important; }
-  .card, .bar, .paywall, #loader, #historySection, footer, button, .btn-main, .btn-sm { display:none !important; }
-  .res-card { background:#fff !important; color:#000 !important; border:1px solid #ccc; border-left:4px solid #000; break-inside: avoid !important; page-break-inside: avoid !important; }
-  .res-card h3 { color:#000 !important; }
-  .blur { filter:none !important; opacity:1 !important; }
-}
-
 </style>
 </head>
 <body>
 <div class="container">
-  <div class="pdf-top-header">आचार्य श्रवण व्यास | 📞 +91 79993 96575</div>
-
 <header>
-  <div class="badge">🎁 नए उपयोगकर्ताओं के लिए 3 दिन का निःशुल्क ट्रायल (3-Day Free Trial)</div>
+  <div class="badge">🎁 नए उपयोगकर्ताओं के लिए 1 निःशुल्क स्कैन (1st Scan Free)</div>
   <h1>🔮 Vedic Palm Scanner</h1>
   <p>वैदिक सामुद्रिक शास्त्र एवं AI हस्तरेखा विश्लेषण</p>
   <div id="planStatus" class="status-pill"></div>
 </header>
+
 
 <div class="card">
   <div class="row">
@@ -93,25 +79,10 @@ footer a { color:#f5b942; margin:0 10px; text-decoration:none; }
   </div>
   <div id="cBox" style="display:none; margin-bottom:15px;"><label>अपना प्रश्न लिखें *</label><input type="text" id="cInput" placeholder="अपना सवाल टाइप करें..."></div>
   <div class="row">
-    <div class="upbox">
-      <label>दाहिने हाथ की फोटो (Right Hand) *</label>
-      <input type="file" id="rHand" accept="image/*,.heic,.heif" onchange="prepareHDPhoto(this,'rImg','rNote','right')">
-      <img id="rImg">
-      <div id="rNote" class="img-note"></div>
-    </div>
-    <div class="upbox">
-      <label>बाएं हाथ की फोटो (Left Hand) [वैकल्पिक]</label>
-      <input type="file" id="lHand" accept="image/*,.heic,.heif" onchange="prepareHDPhoto(this,'lImg','lNote','left')">
-      <img id="lImg">
-      <div id="lNote" class="img-note"></div>
-    </div>
+    <div class="upbox"><label>दाहिने हाथ की फोटो (Right Hand) *</label><input type="file" id="rHand" accept="image/*" onchange="showImg(this,'rImg')"><img id="rImg"></div>
+    <div class="upbox"><label>बाएं हाथ की फोटो (Left Hand) [वैकल्पिक]</label><input type="file" id="lHand" accept="image/*" onchange="showImg(this,'lImg')"><img id="lImg"></div>
   </div>
   <button class="btn-main" id="btn" onclick="scanNow()">✨ हस्तरेखा स्कैन करें (3-Day Free Trial)</button>
-</div>
-
-<div id="historySection" style="display:none; background:#141026; border:1px solid rgba(245,185,66,0.35); border-radius:14px; padding:18px; margin-top:18px;">
-  <h3 style="color:#f5b942; margin:0 0 12px 0; font-size:17px;">📜 मेरी पिछली भविष्यफल हिस्ट्री (Saved Reports)</h3>
-  <div id="historyList"></div>
 </div>
 
 <div id="loader">⏳ आपकी हथेली की रेखाओं का सूक्ष्म अध्ययन हो रहा है... (15–30 सेकंड)</div>
@@ -131,10 +102,16 @@ footer a { color:#f5b942; margin:0 10px; text-decoration:none; }
   <div id="cards"></div>
 
   <div id="paywall" class="paywall">
-    <h2 style="color:#f5b942; margin-top:0;">🔒 आपका 3-Day Free Trial समाप्त हो गया है — प्लान चुनें</h2>
+    <h2 style="color:#f5b942; margin-top:0;">🔒 आपका फ्री स्कैन समाप्त हो गया है — प्लान चुनें</h2>
     <p style="color:#a89fc7;">PhonePe, GPay, Paytm या किसी भी UPI ऐप से QR स्कैन करके तुरंत अनलॉक करें:</p>
 
     <div class="plans">
+      <div class="plan-box" style="border:2px solid #f5b942;">
+        <h4>3-Day Starter Trial</h4>
+        <div class="plan-price">₹21</div>
+        <div class="plan-desc">3 दिन सभी फीचर्स अनलॉक + PDF</div>
+        <button class="btn-plan" onclick="buyPlan('trial_3d_21')">₹21 Scan & Pay</button>
+      </div>
       <div class="plan-box">
         <h4>Single Report</h4>
         <div class="plan-price">₹49</div>
@@ -168,35 +145,9 @@ footer a { color:#f5b942; margin:0 10px; text-decoration:none; }
   </div>
 </div>
 
+
 <footer>
-  <div style="background:#141026; border:2px solid #f5b942; border-radius:14px; padding:24px 16px; margin-bottom:20px; box-shadow:0 8px 25px rgba(0,0,0,0.6);">
-    <div style="display:inline-block; background:rgba(245,185,66,0.15); border:1px solid #f5b942; color:#f5b942; padding:4px 14px; border-radius:20px; font-size:12px; margin-bottom:10px;">
-      🕉️ वैदिक ज्योतिष एवं विशेष अनुष्ठान केंद्र
-    </div>
-    <h3 style="color:#f5b942; margin:5px 0; font-size:22px;">आचार्य श्रवण व्यास (Banti Vyas)</h3>
-    <p style="color:#d4cde8; font-size:13px; margin:4px 0 14px 0;">संस्थापक एवं निर्माता — Vedic Palm Scanner</p>
-    
-    <div style="background:#0c091a; border:1px solid #382f63; border-radius:10px; padding:14px; max-width:680px; margin:0 auto 16px auto; text-align:left; font-size:13.5px; line-height:1.7; color:#f3f1f8;">
-      <div style="color:#f5b942; font-weight:bold; margin-bottom:6px; text-align:center;">✨ हमारी प्रमुख शास्त्रीय सेवाएं एवं अनुष्ठान ✨</div>
-      <div>🔸 <b>नवग्रह शांति एवं दोष निवारण:</b> राहु-केतु शांति, कालसर्प दोष, मंगल दोष, शनि साढ़ेसाती एवं पितृ दोष निवारण।</div>
-      <div>🔸 <b>विशेष वैदिक अनुष्ठान व मंत्र जप:</b> महामृत्युंजय जप, बगलामुखी अनुष्ठान, रुद्राभिषेक, चंडी पाठ एवं लक्ष्मी-कुबेर यज्ञ।</div>
-      <div>🔸 <b>व्यक्तिगत परामर्श एवं उपाय:</b> हस्तरेखा व जन्मकुंडली विश्लेषण, विवाह बाधा, व्यापार वृद्धि एवं संतान सुख हेतु अचूक शास्त्रीय उपाय।</div>
-    </div>
-
-    <p style="color:#4ade80; font-weight:bold; font-size:15px; margin-bottom:14px;">📞 सीधा संपर्क सूत्र: +91 79993 96575</p>
-
-   <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:12px;">
-  <a href="https://wa.me/917999396575?text=Namaste" target="_blank" rel="noopener noreferrer" style="background:#25D366; color:#ffffff; padding:12px 22px; border-radius:6px; text-decoration:none; font-weight:bold; display:inline-block;">
-    💬 WhatsApp पर बात करें
-  </a>
-  <a href="tel:+917999396575" style="background:transparent; border:1px solid #f5b942; color:#f5b942; padding:12px 22px; border-radius:6px; text-decoration:none; font-weight:bold; display:inline-block;">
-    📞 कॉल करें: 7999396575
-  </a>
-</div>
-
-  </div>
-
-  <p>© 2026 Vedic Palm Scanner | आचार्य श्रवण व्यास (Banti Vyas) | All Rights Reserved</p>
+  <p>© 2026 Vedic Palm Scanner | All Rights Reserved</p>
   <p style="margin-top:8px;">
     <a href="#" onclick="alert('Privacy Policy: आपकी हथेली की फोटो केवल AI विश्लेषण के लिए उपयोग होती है और सुरक्षित रहती है।')">Privacy Policy</a> |
     <a href="#" onclick="alert('Terms: यह सेवा वैदिक सामुद्रिक शास्त्र एवं आध्यात्मिक मार्गदर्शन पर आधारित है।')">Terms & Conditions</a> |
@@ -204,72 +155,24 @@ footer a { color:#f5b942; margin:0 10px; text-decoration:none; }
   </p>
 </footer>
 </div>
+
 <script>
 let report = null, lang = 'hi', unlocked = false;
-let hdRightBlob = null, hdLeftBlob = null;
 
-function prepareHDPhoto(inp, imgId, noteId, side) {
-  const f = inp.files && inp.files.item(0);
+function showImg(inp, id) {
+  const f = inp.files.item(0);
   if (!f) return;
-  const img = document.getElementById(imgId);
-  const note = document.getElementById(noteId);
-  note.style.display = 'block';
-  note.style.color = '#f5b942';
-  note.innerText = '⏳ HD रेखाओं के लिए फोटो तैयार हो रही है...';
-
-  const reader = new FileReader();
-  reader.onload = function(ev) {
-    const tempImg = new Image();
-    tempImg.onload = function() {
-      const maxDim = 1400;
-      let w = tempImg.width, h = tempImg.height;
-      if (w > maxDim || h > maxDim) {
-        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-        else { w = Math.round(w * maxDim / h); h = maxDim; }
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(tempImg, 0, 0, w, h);
-
-      canvas.toBlob(function(blob) {
-        if (blob) {
-          if (side === 'right') hdRightBlob = blob;
-          else hdLeftBlob = blob;
-          img.src = URL.createObjectURL(blob);
-          img.style.display = 'block';
-          note.style.color = '#4ade80';
-          note.innerText = '✅ HD फोटो तैयार है (' + Math.round(blob.size / 1024) + ' KB)';
-        } else {
-          if (side === 'right') hdRightBlob = f;
-          else hdLeftBlob = f;
-          img.src = ev.target.result;
-          img.style.display = 'block';
-          note.style.color = '#4ade80';
-          note.innerText = '✅ फोटो लोड हो गई है';
-        }
-      }, 'image/jpeg', 0.92);
-    };
-    tempImg.onerror = function() {
-      if (side === 'right') hdRightBlob = f;
-      else hdLeftBlob = f;
-      img.style.display = 'none';
-      note.style.color = '#4ade80';
-      note.innerText = '✅ फोटो सेलेक्ट हो गई है (' + f.name + ')';
-    };
-    tempImg.src = ev.target.result;
-  };
-  reader.readAsDataURL(f);
+  const img = document.getElementById(id);
+  img.src = URL.createObjectURL(f);
+  img.style.display = 'block';
 }
 
 async function scanNow() {
   const phone = document.getElementById('uPhone').value.trim();
   if (phone.length < 10) { alert('कृपया अपना 10 अंकों का मोबाइल नंबर डालें (3-Day Free Trial के लिए अनिवार्य)'); return; }
 
-  const rInput = document.getElementById('rHand');
-  const rRaw = rInput.files && rInput.files.item(0);
-  if (!rRaw && !hdRightBlob) { alert('कृपया पहले दाहिने हाथ की फोटो चुनें!'); return; }
+  const rFile = document.getElementById('rHand').files.item(0);
+  if (!rFile) { alert('कृपया पहले दाहिने हाथ की फोटो चुनें!'); return; }
 
   const tVal = document.getElementById('topic').value;
   const topic = tVal === 'CUSTOM' ? document.getElementById('cInput').value.trim() : tVal;
@@ -296,20 +199,15 @@ async function scanNow() {
     const fd = new FormData();
     fd.append('gender', document.getElementById('gender').value);
     fd.append('question_topic', topic || 'Sampurna Bhavishyafal');
-    if (hdRightBlob) fd.append('right_hand', hdRightBlob, 'right_hand.jpg');
-    else fd.append('right_hand', rRaw);
-
-    const lInput = document.getElementById('lHand');
-    const lRaw = lInput.files && lInput.files.item(0);
-    if (hdLeftBlob) fd.append('left_hand', hdLeftBlob, 'left_hand.jpg');
-    else if (lRaw) fd.append('left_hand', lRaw);
+    fd.append('right_hand', rFile);
+    const lFile = document.getElementById('lHand').files.item(0);
+    if (lFile) fd.append('left_hand', lFile);
 
     const res = await fetch('/bhavishyafal', { method: 'POST', body: fd });
     const data = await res.json();
     report = data.hastrekha_report || data;
     if (report.error) { alert('सर्वर लोड: ' + report.details); return; }
 
-    saveReportHistory(document.getElementById('uName').value.trim(), topic || 'Sampurna Bhavishyafal', report, unlocked);
     document.getElementById('paywall').style.display = unlocked ? 'none' : 'block';
     drawCards();
     document.getElementById('results').style.display = 'block';
@@ -332,7 +230,7 @@ function drawCards() {
     ['sabse_badi_samasya_aur_bar_bar_hone_wali_rukawat', '⚠️ 3. सबसे बड़ी समस्या और रुकावट', '⚠️ 3. Core Challenges'],
     ['rekhaon_ka_sukshma_nirikshan_achha_aur_bura', '🔍 4. रेखाओं का सूक्ष्म निरीक्षण', '🔍 4. Micro-Analysis of Lines'],
     ['sanyukt_bhavishyafal_aur_umra_ganana', '⏳ 5. संयुक्त भविष्यफल और उम्र गणना', '⏳ 5. Prediction & Age Timeline'],
-    ['upay_aur_karm_sudhar', '🕉️ 6. शास्त्रीय उपाय, अनुष्ठान और कर्म सुधार', '🕉️ 6. Vedic Remedies & Rituals']
+    ['upay_aur_karm_sudhar', '🕉️ 6. शास्त्रीय उपाय और कर्म सुधार', '🕉️ 6. Vedic Remedies & Karma']
   ];
   const box = document.getElementById('cards');
   box.innerHTML = '';
@@ -403,77 +301,19 @@ function applyCpn() {
 }
 
 function downloadPDF() {
-  if (!unlocked) { 
-    alert('🔒 PDF डाउनलोड करने के लिए पहले नीचे दिए गए प्लान से अनलॉक करें।'); 
-    return; 
-  }
-  const ua = navigator.userAgent || navigator.vendor || window.opera;
-  const isInApp = /FBAN|FBAV|Instagram|WhatsApp|wv/i.test(ua);
-  if (isInApp) {
-    alert('📱 WhatsApp या ऐप के अंदर PDF डाउनलोड सपोर्ट नहीं करता। कृपया ऊपर दाईं तरफ तीन बिंदुओं (⋮) पर क्लिक करके "Open in Chrome" चुनें और फिर PDF डाउनलोड करें।');
-    return;
-  }
-  setTimeout(function() {
-    window.print();
-  }, 300);
+  if (!unlocked) { alert('🔒 PDF डाउनलोड करने के लिए पहले नीचे दिए गए प्लान से अनलॉक करें!'); return; }
+  window.print();
 }
 
 function shareWA() {
-  const rawName = document.getElementById('uName').value.trim();
-  const displayName = rawName ? `${rawName} ने` : 'मैंने';
+  const name = document.getElementById('uName').value.trim() || 'मैंने';
   const summary = report && report.swabhav_vyavahar_aur_antarmann
     ? (typeof report.swabhav_vyavahar_aur_antarmann === 'string' ? report.swabhav_vyavahar_aur_antarmann : report.swabhav_vyavahar_aur_antarmann.hindi).slice(0, 180)
     : '';
-  const text = `🔮 *Vedic Palm Scanner* पर ${displayName} अपनी हथेली की रेखाओं का विश्लेषण करवाया!\n\n✨ *मुख्य झलक:* ${summary}...\n\nआप भी 3 दिन के *Free Trial* में अपनी हथेली स्कैन करें:\n${window.location.origin}`;
-  window.open('https://' + 'api.whatsapp.com' + '/send?text=' + encodeURIComponent(text), '_blank');
+  const text = `🔮 *Vedic Palm Scanner* पर ${name} अपनी हथेली की रेखाओं का विश्लेषण करवाया!\n\n✨ *मुख्य झलक:* ${summary}...\n\nआप भी अपना *1st Free Scan* करें और भविष्य जानें:\n${window.location.origin}`;
+  window.open('https://whatsapp.com' + encodeURIComponent(text), '_blank');
 }
 
-function saveReportHistory(uName, topic, reportData, isUnlocked) {
-  try {
-    let hist = JSON.parse(localStorage.getItem('vedic_palm_history') || '[]');
-    const newItem = {
-      id: Date.now(),
-      date: new Date().toLocaleString('hi-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-      name: uName || 'उपयोगकर्ता',
-      topic: topic || 'संपूर्ण भविष्यफल',
-      report: reportData,
-      unlocked: isUnlocked
-    };
-    hist.unshift(newItem);
-    if (hist.length > 10) hist = hist.slice(0, 10);
-    localStorage.setItem('vedic_palm_history', JSON.stringify(hist));
-    renderHistory();
-  } catch (e) {}
-}
-
-function renderHistory() {
-  const hist = JSON.parse(localStorage.getItem('vedic_palm_history') || '[]');
-  const sec = document.getElementById('historySection');
-  const list = document.getElementById('historyList');
-  if (!sec || !list) return;
-  if (hist.length === 0) { sec.style.display = 'none'; return; }
-  sec.style.display = 'block';
-  list.innerHTML = '';
-  hist.forEach((item, idx) => {
-    list.innerHTML += '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#0c091a;border:1px solid #382f63;padding:10px 14px;border-radius:9px;margin-bottom:8px;"><div><div style="color:#f3f1f8;font-weight:bold;font-size:14px;">🔮 ' + item.name + ' — ' + item.topic + '</div><div style="color:#a89fc7;font-size:12px;">🕒 ' + item.date + '</div></div><button class="btn-sm" onclick="openHistoryItem(' + idx + ')">📖 रिपोर्ट देखें</button></div>';
-  });
-}
-
-function openHistoryItem(idx) {
-  const hist = JSON.parse(localStorage.getItem('vedic_palm_history') || '[]');
-  const item = hist[idx];
-  if (!item) return;
-  report = item.report;
-  unlocked = item.unlocked;
-  document.getElementById('paywall').style.display = unlocked ? 'none' : 'block';
-  drawCards();
-  document.getElementById('results').style.display = 'block';
-  document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
-}
-
-window.addEventListener('DOMContentLoaded', renderHistory);
 </script>
-  <div class="pdf-side-badge">आचार्य श्रवण व्यास | 📞 +91 79993 96575</div>
-
 </body>
 </html>
