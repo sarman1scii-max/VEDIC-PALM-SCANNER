@@ -224,25 +224,25 @@ async def get_master_bhavishyafal(
             "details": last_error,
         }
 
-    # Save report in SQLite history
+       # Save report in SQLite history
     if phone.strip():
-          # Database mein history save karne ka block
-    try:
-        conn = sqlite3.connect("users.db")
-        conn.execute(
-            "INSERT INTO scan_history (phone, user_name, topic, report_json, created_at) VALUES (?, ?, ?, ?, ?)",
-            (
-                phone.strip(),
-                user_name,
-                question_topic,
-                json.dumps(prediction_result, ensure_ascii=False),
-                datetime.now().strftime("%d %b %Y, %I:%M %p"),
-            ),
-        )
-        conn.commit()
-        conn.close()
-    except Exception as e:
-        print(f"Database Error: {e}")  # Error dekhne ke liye
+        # Database mein history save karne ka block
+        try:
+            conn = sqlite3.connect("users.db")
+            conn.execute(
+                "INSERT INTO scan_history (phone, user_name, topic, report_json, created_at) VALUES (?, ?, ?, ?, ?)",
+                (
+                    phone.strip(),
+                    user_name,
+                    question_topic,
+                    json.dumps(prediction_result, ensure_ascii=False),
+                    datetime.now().strftime("%d %b %Y, %I:%M %p"),
+                ),
+            )
+            conn.commit()
+            conn.close()
+        except Exception as e:
+            print(f"Database Error: {e}")  # Error dekhne ke liye
 
     return {
         "status": "success",
