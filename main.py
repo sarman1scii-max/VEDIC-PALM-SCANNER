@@ -226,22 +226,23 @@ async def get_master_bhavishyafal(
 
     # Save report in SQLite history
     if phone.strip():
-        try:
-            conn = sqlite3.connect("users.db")
-            conn.execute(
-                "INSERT INTO scan_history (phone, user_name, topic, report_json, created_at) VALUES (?, ?, ?, ?, ?)",
-                (
-                    phone.strip(),
-                    user_name,
-                    question_topic,
-                    json.dumps(prediction_result, ensure_ascii=False),
-                    datetime.now().strftime("%d %b %Y, %I:%M %p"),
-                ),
-            )
-            conn.commit()
-            conn.close()
-        except Exception:
-            pass
+          # Database mein history save karne ka block
+    try:
+        conn = sqlite3.connect("users.db")
+        conn.execute(
+            "INSERT INTO scan_history (phone, user_name, topic, report_json, created_at) VALUES (?, ?, ?, ?, ?)",
+            (
+                phone.strip(),
+                user_name,
+                question_topic,
+                json.dumps(prediction_result, ensure_ascii=False),
+                datetime.now().strftime("%d %b %Y, %I:%M %p"),
+            ),
+        )
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        print(f"Database Error: {e}")  # Error dekhne ke liye
 
     return {
         "status": "success",
@@ -256,6 +257,22 @@ def serve_website():
 
 
 PLANS = {
-    "single_49": {"amount": 4900, "days": 0, "credits": 1, "name": "1-Time Full Report (₹49)"},
-    "vip_1m": {"amount": 24900, "days": 30, "credits": 0, "name": "1 Month VIP Unlimited (₹249)"},
-    "vip_2m": {"amount": 39900, "days": 60, "credits": 0, "name": "2 Months VIP Unlimited (₹399)"},
+    "single_49": {
+        "amount": 4900,
+        "days": 0,
+        "credits": 1,
+        "name": "1-Time Full Report (₹49)",
+    },
+    "vip_1m": {
+        "amount": 24900,
+        "days": 30,
+        "credits": 0,
+        "name": "1 Month VIP Unlimited (₹249)",
+    },
+    "vip_2m": {
+        "amount": 39900,
+        "days": 60,
+        "credits": 0,
+        "name": "2 Months VIP Unlimited (₹399)",
+    },
+}
