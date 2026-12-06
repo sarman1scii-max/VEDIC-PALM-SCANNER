@@ -3,10 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vedic Palm Scanner — AI सामुद्रिक शास्त्र एवं हस्तरेखा</title>
+<title>Vedic Palm Scanner - AI हस्तरेखा विश्लेषण</title>
 <script src="https://razorpay.com"></script>
-<script src="https://jsdelivr.net"></script>
-
 <style>
 body { background:radial-gradient(circle at top, #1f1740 0%, #090712 80%); color:#f3f1f8; font-family:sans-serif; padding:15px; margin:0; }
 .container { max-width:920px; margin:auto; }
@@ -23,7 +21,7 @@ select, input { width:100%; padding:11px; border-radius:8px; border:1px solid #3
 .upbox img { max-height:140px; margin:10px auto 0; display:none; border-radius:8px; border:1px solid #f5b942; }
 .conv-msg { font-size:12px; color:#4ade80; margin-top:6px; display:none; }
 .btn-main { width:100%; padding:15px; background:linear-gradient(135deg, #d9931e, #f5b942); color:#000; font-weight:bold; font-size:17px; border:none; border-radius:10px; cursor:pointer; margin-top:10px; }
-.btn-main:disabled { opacity:0.6; }
+.btn-main:disabled { opacity:0.6; cursor:not-allowed; }
 .btn-hist { width:100%; padding:11px; background:#1e183b; color:#f5b942; font-weight:bold; font-size:15px; border:1px solid #f5b942; border-radius:10px; cursor:pointer; margin-top:10px; }
 #loader { display:none; text-align:center; color:#f5b942; margin:25px 0; padding:20px; background:#141026; border-radius:12px; border:1px solid #f5b942; font-size:17px; }
 .bar { display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:20px 0; background:#141026; padding:12px; border-radius:10px; border:1px solid rgba(245,185,66,0.35); }
@@ -42,7 +40,7 @@ select, input { width:100%; padding:11px; border-radius:8px; border:1px solid #3
 .plan-price { font-size:24px; font-weight:bold; color:#4ade80; margin:6px 0; }
 .plan-desc { font-size:12px; color:#a89fc7; margin-bottom:12px; }
 .btn-plan { width:100%; padding:10px; background:#22c55e; color:#fff; font-weight:bold; border:none; border-radius:7px; cursor:pointer; }
-.hist-item { background:#0e0a1f; border:1px solid #382f63; padding:12px; border-radius:8px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
+.hist-item { background:#0e0a1f; border:1px solid #382f63; padding:12px; border-radius:8px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
 footer { text-align:center; margin-top:40px; padding:20px; border-top:1px solid rgba(245,185,66,0.25); font-size:13px; color:#a89fc7; }
 footer a { color:#f5b942; margin:0 10px; text-decoration:none; }
 @media print {
@@ -85,13 +83,13 @@ footer a { color:#f5b942; margin:0 10px; text-decoration:none; }
   <div class="row">
     <div class="upbox">
       <label>दाहिने हाथ की फोटो (Right Hand) *</label>
-      <input type="file" id="rHand" accept="image/*,.heic,.heif" onchange="handleImageUpload(this, 'rImg', 'rMsg', 'right')">
+      <input type="file" id="rHand" accept="image/*,.heic,.heif" onchange="handleImageUpload(this, 'rImg', 'rMsg')">
       <div id="rMsg" class="conv-msg"></div>
       <img id="rImg">
     </div>
     <div class="upbox">
       <label>बाएं हाथ की फोटो (Left Hand) [वैकल्पिक]</label>
-      <input type="file" id="lHand" accept="image/*,.heic,.heif" onchange="handleImageUpload(this, 'lImg', 'lMsg', 'left')">
+      <input type="file" id="lHand" accept="image/*,.heic,.heif" onchange="handleImageUpload(this, 'lImg', 'lMsg')">
       <div id="lMsg" class="conv-msg"></div>
       <img id="lImg">
     </div>
@@ -121,7 +119,7 @@ footer a { color:#f5b942; margin:0 10px; text-decoration:none; }
 
   <div id="cards"></div>
 
-  <div id="paywall" class="paywall">
+  <div id="paywall" class="paywall" style="display:none;">
     <h2 style="color:#f5b942; margin-top:0;">🔒 आपका 1st Free Scan समाप्त हो गया है — प्लान चुनें</h2>
     <p style="color:#a89fc7;">PhonePe, GPay, Paytm या किसी भी UPI ऐप से तुरंत अनलॉक करें:</p>
 
@@ -163,4 +161,12 @@ footer a { color:#f5b942; margin:0 10px; text-decoration:none; }
   <p>© 2026 Vedic Palm Scanner | All Rights Reserved</p>
   <p style="margin-top:8px;">
     <a href="#" onclick="alert('Privacy Policy: आपकी हथेली की फोटो केवल AI विश्लेषण के लिए उपयोग होती है।')">Privacy Policy</a> |
-    <a href="#" onclick="alert('Terms: यह सेवा वैदिक सामुद्रिक शास्त्र पर आधारित है।')">Terms & Conditions</a> |
+    <a href="#" onclick="alert('Terms: यह सेवा वैदिक सामुद्रिक शास्त्र पर आधारित है।')">Terms & Conditions</a>
+  </p>
+</footer>
+</div>
+
+<script>
+let currentReport = null;
+let currentLang = 'hi';
+let isUnlocked = true;
