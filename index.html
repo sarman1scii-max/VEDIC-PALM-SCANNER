@@ -642,16 +642,18 @@ async function loadAdminDashboard() {
     });
     const data = await res.json();
     if (!res.ok) { alert(data.detail || "गलत पासवर्ड!"); return; }
-    adminDataCache = data;
+        adminDataCache = data;
     document.getElementById("adminPanel").style.display = "block";
-    document.getElementById("stScans").innerText = data.stats.total_scans;
-    document.getElementById("stUsers").innerText = data.stats.total_users;
-    document.getElementById("stMembers").innerText = data.stats.total_members;
-    document.getElementById("admFreeScans").value = data.settings.free_scans_limit || "1";
-    document.getElementById("admCoupons").value = data.settings.coupons || "";
-    document.getElementById("admWaSupport").value = data.settings.whatsapp_support || "";
-    document.getElementById("admMaint").value = data.settings.maintenance_mode || "off";
-    document.getElementById("admBanner").value = data.settings.banner_text || "";
+    if (document.getElementById("stScans")) document.getElementById("stScans").innerText = data.stats.total_scans;
+    if (document.getElementById("stUsers")) document.getElementById("stUsers").innerText = data.stats.total_users;
+    if (document.getElementById("stMembers")) document.getElementById("stMembers").innerText = data.stats.total_members;
+
+    if (document.getElementById("admFreeScans")) document.getElementById("admFreeScans").value = data.settings.free_scans_limit || "1";
+    if (document.getElementById("admCoupons")) document.getElementById("admCoupons").value = data.settings.coupons || "";
+    if (document.getElementById("admWaSupport")) document.getElementById("admWaSupport").value = data.settings.whatsapp_support || "";
+    if (document.getElementById("admMaint")) document.getElementById("admMaint").value = data.settings.maintenance_mode || "off";
+    if (document.getElementById("admBanner")) document.getElementById("admBanner").value = data.settings.banner_text || "";
+
 
     const pDiv = document.getElementById("adminPlansEditor");
     pDiv.innerHTML = "";
