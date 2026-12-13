@@ -118,6 +118,19 @@ footer a { color:#f5b942; margin:0 10px; text-decoration:none; }
     <label>ऊपर दिखने वाला ऑफर बैनर टेक्स्ट</label>
     <input type="text" id="admBanner">
   </div>
+    <h3 style="color:#f5b942; margin-top:20px;">2B. आचार्य प्रोफाइल कार्ड अपडेट करें</h3>
+  <div class="row">
+    <div><label>ऊपरी बैज (Badge)</label><input type="text" id="admAcharyaBadge"></div>
+    <div><label>आचार्य का नाम (Name)</label><input type="text" id="admAcharyaName"></div>
+  </div>
+  <div class="row">
+    <div><label>पद / उपशीर्षक (Subtitle)</label><input type="text" id="admAcharyaSub"></div>
+    <div><label>संपर्क मोबाइल नंबर (10 अंक)</label><input type="text" id="admAcharyaPhone"></div>
+  </div>
+  <div style="margin-bottom:10px;"><label>सेवा 1 (Service 1)</label><input type="text" id="admAcharyaS1"></div>
+  <div style="margin-bottom:10px;"><label>सेवा 2 (Service 2)</label><input type="text" id="admAcharyaS2"></div>
+  <div style="margin-bottom:15px;"><label>सेवा 3 (Service 3)</label><input type="text" id="admAcharyaS3"></div>
+
   <button class="btn-main" onclick="saveAdminSettings()">💾 सभी रेट और सिस्टम सेटिंग्स सेव करें</button>
 
   <h3 style="color:#f5b942; margin-top:25px;">3. किसी कस्टमर को डायरेक्ट VIP / Credits दें</h3>
@@ -221,6 +234,24 @@ footer a { color:#f5b942; margin:0 10px; text-decoration:none; }
     </div>
   </div>
 </div>
+<!-- ACHARYA PROFILE CARD -->
+<div class="card" style="border:2px solid #f5b942; text-align:center; margin-top:25px;">
+  <div class="badge" id="profBadge">ॐ वैदिक ज्योतिष एवं विशेष अनुष्ठान केंद्र</div>
+  <h2 id="profName" style="color:#f5b942; font-size:26px; margin:8px 0 4px;">आचार्य श्रवण व्यास (Banti Vyas)</h2>
+  <p id="profSub" style="color:#c4b5fd; font-size:14px; margin:0 0 18px;">संस्थापक एवं निर्माता — Vedic Palm Scanner</p>
+
+  <div style="background:#0e0a1f; border:1px solid rgba(245,185,66,0.3); border-radius:10px; padding:16px; text-align:left; line-height:1.8;">
+    <div style="text-align:center; color:#f5b942; font-weight:bold; margin-bottom:10px;">✨ हमारी प्रमुख शास्त्रीय सेवाएं एवं अनुष्ठान ✨</div>
+    <p id="profS1" style="margin:6px 0; font-size:14px;">🔸 नवग्रह शांति एवं दोष निवारण: राहु-केतु शांति, कालसर्प दोष, मंगल दोष, शनि साढ़ेसाती एवं पितृ दोष निवारण।</p>
+    <p id="profS2" style="margin:6px 0; font-size:14px;">🔸 विशेष वैदिक अनुष्ठान व मंत्र जप: महामृत्युंजय जप, बगलामुखी अनुष्ठान, रुद्राभिषेक, चंडी पाठ एवं लक्ष्मी कुबेर यज्ञ।</p>
+    <p id="profS3" style="margin:6px 0; font-size:14px;">🔸 व्यक्तिगत परामर्श एवं उपाय: हस्तरेखा व जन्मकुंडली विश्लेषण, विवाह बाधा, व्यापार वृद्धि एवं संतान सुख हेतु अचूक शास्त्रीय उपाय।</p>
+
+    <div style="text-align:center; margin-top:16px; padding-top:12px; border-top:1px dashed rgba(245,185,66,0.3);">
+      <div id="profPhoneText" style="color:#4ade80; font-weight:bold; margin-bottom:10px;">📞 सीधा संपर्क सूत्र: +91 79993 96575</div>
+      <a id="profCallBtn" href="tel:+917999396575" style="display:inline-block; background:#143824; border:1px solid #f5b942; color:#f5b942; padding:10px 22px; border-radius:8px; text-decoration:none; font-weight:bold;">📞 कॉल करें: 7999396575</a>
+    </div>
+  </div>
+</div>
 
 <footer>
   <p>© 2026 Vedic Palm Scanner | All Rights Reserved</p>
@@ -271,6 +302,21 @@ async function loadPublicConfig() {
     if (data.banner_text) {
       document.getElementById("topBanner").innerText = data.banner_text;
     }
+        if (data.settings) {
+      const s = data.settings;
+      if (s.acharya_badge && document.getElementById("profBadge")) document.getElementById("profBadge").innerText = s.acharya_badge;
+      if (s.acharya_name && document.getElementById("profName")) document.getElementById("profName").innerText = s.acharya_name;
+      if (s.acharya_subtitle && document.getElementById("profSub")) document.getElementById("profSub").innerText = s.acharya_subtitle;
+      if (s.acharya_service_1 && document.getElementById("profS1")) document.getElementById("profS1").innerText = "🔸 " + s.acharya_service_1;
+      if (s.acharya_service_2 && document.getElementById("profS2")) document.getElementById("profS2").innerText = "🔸 " + s.acharya_service_2;
+      if (s.acharya_service_3 && document.getElementById("profS3")) document.getElementById("profS3").innerText = "🔸 " + s.acharya_service_3;
+      if (s.acharya_phone && document.getElementById("profPhoneText")) {
+        document.getElementById("profPhoneText").innerText = "📞 सीधा संपर्क सूत्र: +91 " + s.acharya_phone;
+        document.getElementById("profCallBtn").innerText = "📞 कॉल करें: " + s.acharya_phone;
+        document.getElementById("profCallBtn").href = "tel:+91" + s.acharya_phone;
+      }
+    }
+
     const container = document.getElementById("plansContainer");
     if (!container) return;
     container.innerHTML = "";
@@ -654,6 +700,13 @@ async function loadAdminDashboard() {
     if (document.getElementById("admMaint")) document.getElementById("admMaint").value = data.settings.maintenance_mode || "off";
     if (document.getElementById("admBanner")) document.getElementById("admBanner").value = data.settings.banner_text || "";
 
+    if (document.getElementById("admAcharyaBadge")) document.getElementById("admAcharyaBadge").value = data.settings.acharya_badge || "";
+    if (document.getElementById("admAcharyaName")) document.getElementById("admAcharyaName").value = data.settings.acharya_name || "";
+    if (document.getElementById("admAcharyaSub")) document.getElementById("admAcharyaSub").value = data.settings.acharya_subtitle || "";
+    if (document.getElementById("admAcharyaPhone")) document.getElementById("admAcharyaPhone").value = data.settings.acharya_phone || "";
+    if (document.getElementById("admAcharyaS1")) document.getElementById("admAcharyaS1").value = data.settings.acharya_service_1 || "";
+    if (document.getElementById("admAcharyaS2")) document.getElementById("admAcharyaS2").value = data.settings.acharya_service_2 || "";
+    if (document.getElementById("admAcharyaS3")) document.getElementById("admAcharyaS3").value = data.settings.acharya_service_3 || "";
 
     const pDiv = document.getElementById("adminPlansEditor");
     pDiv.innerHTML = "";
@@ -692,6 +745,14 @@ async function saveAdminSettings() {
     whatsapp_support: document.getElementById("admWaSupport").value,
     maintenance_mode: document.getElementById("admMaint").value,
     banner_text: document.getElementById("admBanner").value
+        ,acharya_badge: document.getElementById("admAcharyaBadge").value,
+    acharya_name: document.getElementById("admAcharyaName").value,
+    acharya_subtitle: document.getElementById("admAcharyaSub").value,
+    acharya_phone: document.getElementById("admAcharyaPhone").value,
+    acharya_service_1: document.getElementById("admAcharyaS1").value,
+    acharya_service_2: document.getElementById("admAcharyaS2").value,
+    acharya_service_3: document.getElementById("admAcharyaS3").value
+
   };
   const res = await fetch("/admin/update-system", {
     method: "POST", headers: { "Content-Type": "application/json" },
