@@ -77,13 +77,21 @@ def init_db():
     for p in default_plans:
         conn.execute("INSERT OR IGNORE INTO plans_config (plan_id, name, amount_inr, days, credits, description) VALUES (?, ?, ?, ?, ?, ?)", p)
 
-    default_settings = [
+        default_settings = [
         ("free_scans_limit", "1"),
         ("coupons", "VEDICFREE,ADMIN100,VIP2026"),
-        ("whatsapp_support", "919999999999"),
+        ("whatsapp_support", "917999396575"),
         ("maintenance_mode", "off"),
         ("banner_text", "🎁 नए उपयोगकर्ताओं के लिए पहला स्कैन बिल्कुल निःशुल्क (1st Scan Free)"),
+        ("acharya_badge", "ॐ वैदिक ज्योतिष एवं विशेष अनुष्ठान केंद्र"),
+        ("acharya_name", "आचार्य श्रवण व्यास (Banti Vyas)"),
+        ("acharya_subtitle", "संस्थापक एवं निर्माता — Vedic Palm Scanner"),
+        ("acharya_service_1", "नवग्रह शांति एवं दोष निवारण: राहु-केतु शांति, कालसर्प दोष, मंगल दोष, शनि साढ़ेसाती एवं पितृ दोष निवारण।"),
+        ("acharya_service_2", "विशेष वैदिक अनुष्ठान व मंत्र जप: महामृत्युंजय जप, बगलामुखी अनुष्ठान, रुद्राभिषेक, चंडी पाठ एवं लक्ष्मी कुबेर यज्ञ।"),
+        ("acharya_service_3", "व्यक्तिगत परामर्श एवं उपाय: हस्तरेखा व जन्मकुंडली विश्लेषण, विवाह बाधा, व्यापार वृद्धि एवं संतान सुख हेतु अचूक शास्त्रीय उपाय।"),
+        ("acharya_phone", "7999396575"),
     ]
+
     for s in default_settings:
         conn.execute("INSERT OR IGNORE INTO system_settings (key, value) VALUES (?, ?)", s)
 
@@ -166,12 +174,18 @@ def serve_website():
 
 @app.get("/public-config")
 def public_config():
+    conn = sqlite3.connect("users.db")
+    cur = conn.cursor()
+    cur.execute("SELECT key, value FROM system_settings")
+    all_settings = dict(cur.fetchall())
+    conn.close()
     return {
         "plans": list(get_all_plans().values()),
-        "banner_text": get_setting("banner_text"),
-        "whatsapp_support": get_setting("whatsapp_support"),
-        "maintenance_mode": get_setting("maintenance_mode"),
-        "free_scans_limit": int(get_setting("free_scans_limit", "1")),
+        "banner_text": all_settings.get("banner_text", ""),
+        "whatsapp_support": all_settings.get("whatsapp_support", ""),
+        "maintenance_mode": all_settings.get("maintenance_mode", "off"),
+        "free_scans_limit": int(all_settings.get("free_scans_limit", "1")),
+        "settings": all_settings,
     }
 
 @app.post("/send-otp")
