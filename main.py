@@ -42,7 +42,6 @@ rzp_client = razorpay.Client(auth=(RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET)) if RAZ
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123").strip()
 OTP_STORE = {}
 
-
 def load_all_pdfs_from_folder():
     pdf_files = sorted(glob.glob("*.pdf"))
     if not pdf_files:
@@ -60,46 +59,14 @@ def load_all_pdfs_from_folder():
             pass
     return combined_text[:8000]
 
-
 ALL_PDF_KNOWLEDGE = load_all_pdfs_from_folder()
-
 
 def init_db():
     conn = sqlite3.connect("users.db")
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS memberships (
-            phone TEXT PRIMARY KEY,
-            plan_name TEXT,
-            expires_at TEXT,
-            single_credits INTEGER DEFAULT 0
-        )
-    """)
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS scan_history (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            phone TEXT,
-            user_name TEXT,
-            topic TEXT,
-            report_json TEXT,
-            created_at TEXT
-        )
-    """)
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS plans_config (
-            plan_id TEXT PRIMARY KEY,
-            name TEXT,
-            amount_inr INTEGER,
-            days INTEGER,
-            credits INTEGER,
-            description TEXT
-        )
-    """)
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS system_settings (
-            key TEXT PRIMARY KEY,
-            value TEXT
-        )
-    """)
+    conn.execute("CREATE TABLE IF NOT EXISTS memberships (phone TEXT PRIMARY KEY, plan_name TEXT, expires_at TEXT, single_credits INTEGER DEFAULT 0)")
+    conn.execute("CREATE TABLE IF NOT EXISTS scan_history (id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT, user_name TEXT, topic TEXT, report_json TEXT, created_at TEXT)")
+    conn.execute("CREATE TABLE IF NOT EXISTS plans_config (plan_id TEXT PRIMARY KEY, name TEXT, amount_inr INTEGER, days INTEGER, credits INTEGER, description TEXT)")
+    conn.execute("CREATE TABLE IF NOT EXISTS system_settings (key TEXT PRIMARY KEY, value TEXT)")
 
     default_plans = [
         ("single_49", "1-Time Full Report", 49, 0, 1, "1 बार पूरी रिपोर्ट + PDF डाउनलोड"),
@@ -108,16 +75,11 @@ def init_db():
         ("vip_6m", "6 Months Maha-VIP", 499, 180, 0, "180 दिन सबसे किफायती VIP"),
     ]
     for p in default_plans:
-        conn.execute(
-            "INSERT OR IGNORE INTO plans_config (plan_id, name, amount_inr, days, credits, description) VALUES (?, ?, ?, ?, ?, ?)",
-            p,
-        )
+        conn.execute("INSERT OR IGNORE INTO plans_config (plan_id, name, amount_inr, days, credits, description) VALUES (?, ?, ?, ?, ?, ?)", p)
 
     default_settings = [
         ("free_scans_limit", "1"),
         ("coupons", "VEDICFREE,ADMIN100,VIP2026"),
-        ("otp_mode", "whatsapp_screen"),
-        ("fast2sms_key", ""),
         ("whatsapp_support", "919999999999"),
         ("maintenance_mode", "off"),
         ("banner_text", "🎁 नए उपयोगकर्ताओं के लिए पहला स्कैन बिल्कुल निःशुल्क (1st Scan Free)"),
@@ -128,10 +90,7 @@ def init_db():
     conn.commit()
     conn.close()
 
-
 init_db()
-
-
 def get_setting(key: str, default: str = "") -> str:
     conn = sqlite3.connect("users.db")
     cur = conn.cursor()
@@ -140,63 +99,41 @@ def get_setting(key: str, default: str = "") -> str:
     conn.close()
     return row[0] if row else default
 
-
 def get_all_plans():
     conn = sqlite3.connect("users.db")
     cur = conn.cursor()
     cur.execute("SELECT plan_id, name, amount_inr, days, credits, description FROM plans_config")
     rows = cur.fetchall()
     conn.close()
-    plans = {}
-    for r in rows:
-        plans[r[0]] = {
-            "plan_id": r[0],
-            "name": r[1],
-            "amount_inr": r[2],
-            "amount": r[2] * 100,
-            "days": r[3],
-            "credits": r[4],
-            "description": r[5],
-        }
-    return plans
-
+    return {r[0]: {"plan_id": r[0], "name": r[1], "amount_inr": r[2], "amount": r[2] * 100, "days": r[3], "credits": r[4], "description": r[5]} for r in rows}
 
 def prepare_image_for_gemini(contents: bytes, filename: str):
     np_arr = np.frombuffer(contents, np.uint8)
     img = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
-
     if img is None:
         try:
             pil_img = Image.open(io.BytesIO(contents)).convert("RGB")
             img = cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)
         except Exception:
             return None, None
-
     orig_h, orig_w = img.shape[:2]
     target_w = 1280
     scale = target_w / orig_w
     resized = cv2.resize(img, (target_w, int(orig_h * scale)))
-
     lab = cv2.cvtColor(resized, cv2.COLOR_BGR2LAB)
-    l_channel, a_channel, b_channel = cv2.split(lab)
-    clahe = cv2.createCLAHE(clipLimit=2.3, tileGridSize=(8, 8))
-    cl = clahe.apply(l_channel)
-    enhanced_lab = cv2.merge((cl, a_channel, b_channel))
-    enhanced_bgr = cv2.cvtColor(enhanced_lab, cv2.COLOR_LAB2BGR)
-
-    _, buffer = cv2.imencode(".jpg", enhanced_bgr, [cv2.IMWRITE_JPEG_QUALITY, 92])
+    l_ch, a_ch, b_ch = cv2.split(lab)
+    cl = cv2.createCLAHE(clipLimit=2.3, tileGridSize=(8, 8)).apply(l_ch)
+    enhanced = cv2.cvtColor(cv2.merge((cl, a_ch, b_ch)), cv2.COLOR_LAB2BGR)
+    _, buffer = cv2.imencode(".jpg", enhanced, [cv2.IMWRITE_JPEG_QUALITY, 92])
     return buffer.tobytes(), "image/jpeg"
-
 
 class OtpReq(BaseModel):
     phone: str
     otp: Optional[str] = None
 
-
 class OrderReq(BaseModel):
     plan_id: str
     phone: str
-
 
 class VerifyReq(BaseModel):
     phone: str
@@ -205,21 +142,17 @@ class VerifyReq(BaseModel):
     razorpay_payment_id: str
     razorpay_signature: str
 
-
 class CouponReq(BaseModel):
     phone: str
     code: str
 
-
 class AdminLoginReq(BaseModel):
     password: str
-
 
 class AdminUpdateReq(BaseModel):
     password: str
     plans: list
     settings: dict
-
 
 class AdminGrantReq(BaseModel):
     password: str
@@ -227,11 +160,9 @@ class AdminGrantReq(BaseModel):
     days: int
     credits: int
 
-
 @app.get("/")
 def serve_website():
     return FileResponse("index.html")
-
 
 @app.get("/public-config")
 def public_config():
@@ -243,7 +174,6 @@ def public_config():
         "free_scans_limit": int(get_setting("free_scans_limit", "1")),
     }
 
-
 @app.post("/send-otp")
 def send_otp(req: OtpReq):
     phone = req.phone.strip()
@@ -253,14 +183,7 @@ def send_otp(req: OtpReq):
     OTP_STORE[phone] = {"code": code, "expires": time.time() + 300}
     wa_msg = f"Vedic Palm Scanner OTP: {code} (5 मिनट तक मान्य)"
     wa_url = "https://" + "wa.me" + f"/91{phone}?text={wa_msg}"
-
-    return {
-        "status": "success",
-        "message": "OTP जनरेट हो गया है।",
-        "demo_otp": code,
-        "whatsapp_url": wa_url,
-    }
-
+    return {"status": "success", "message": "OTP जनरेट हो गया है।", "demo_otp": code, "whatsapp_url": wa_url}
 
 @app.post("/verify-otp")
 def verify_otp(req: OtpReq):
@@ -272,8 +195,6 @@ def verify_otp(req: OtpReq):
         del OTP_STORE[phone]
         return {"status": "verified", "phone": phone}
     raise HTTPException(status_code=400, detail="गलत OTP दर्ज किया गया है।")
-
-
 @app.post("/bhavishyafal")
 async def get_master_bhavishyafal(
     phone: str = Form(default=""),
@@ -307,20 +228,20 @@ async def get_master_bhavishyafal(
                 content_parts.append(types.Part.from_bytes(data=b_left, mime_type=m_left))
                 hands_uploaded_count += 1
 
-        prompt = f"""
+    prompt = f"""
     You are an expert Vedic Palmist (Samudrik Shastra Acharya).
     CRITICAL: Analyze ONLY the ACTUAL visual lines in the uploaded image(s) for {user_name} ({gender}).
-    NEVER copy-paste generic words like "Rahu lines" or "heavily grilled" unless they are unmistakably clear in THIS photo. Every person's reading must be completely different and strictly based on what is actually visible here.
+    Every person's reading must be completely different and strictly based on what is actually visible here.
 
     ANATOMICAL PALM RULE (PALM FACING CAMERA, FINGERS UP):
-    - Thumb on the RIGHT side of the image = RIGHT HAND (दाहिना हाथ).
-    - Thumb on the LEFT side of the image = LEFT HAND (बायां हाथ).
-    Trust the user's upload slot labels ("UPLOADED AS RIGHT HAND" / "UPLOADED AS LEFT HAND") unless the thumb clearly proves otherwise using the rule above.
+    - Thumb on the RIGHT side of the image = RIGHT HAND.
+    - Thumb on the LEFT side of the image = LEFT HAND.
+    Trust the user's upload slot labels unless the thumb clearly proves otherwise using the rule above.
 
     USER QUERY:
     - Name: {user_name}
     - Gender: {gender}
-    - Specific Question to Answer: {question_topic}
+    - Specific Question: {question_topic}
 
     REFERENCE SHASTRA NOTES:
     {ALL_PDF_KNOWLEDGE}
@@ -328,27 +249,27 @@ async def get_master_bhavishyafal(
     Return strictly valid JSON in natural Hindi (Devanagari) and English:
     {{
         "swabhav_vyavahar_aur_antarmann": {{
-            "hindi": "Describe {user_name}'s exact personality, thinking style, and emotional nature based on the actual shape of their palm, finger length, Head line, and Heart line in Hindi",
-            "english": "Personality and emotional analysis based on actual palm geometry in English"
+            "hindi": "Describe {user_name}'s exact personality, thinking style, and emotional nature based on actual palm geometry in Hindi",
+            "english": "Personality and emotional analysis in English"
         }},
         "haath_ki_pehchan_aur_tulna": {{
-            "hindi": "Confirm Right Hand (thumb on right) and Left Hand (thumb on left) properly, and compare the actual line differences between both hands in Hindi",
-            "english": "Accurate anatomical verification and comparison of both hands in English"
+            "hindi": "Confirm Right Hand (thumb on right) and Left Hand (thumb on left) properly, and compare both hands in Hindi",
+            "english": "Accurate anatomical verification and comparison in English"
         }},
         "sabse_badi_samasya_aur_bar_bar_hone_wali_rukawat": {{
-            "hindi": "Identify the true specific weak point or recurring challenge visible on THIS palm (do not use generic templates) in Hindi",
+            "hindi": "Identify the true specific weak point or recurring challenge visible on THIS palm in Hindi",
             "english": "True specific recurring obstacle visible on this palm in English"
         }},
         "rekhaon_ka_sukshma_nirikshan_achha_aur_bura": {{
-            "hindi": "Trace the actual Life, Head, Heart, Fate, and Sun lines visible in this photo—mentioning exact breaks, forks, depth, and strong mounts in Hindi",
+            "hindi": "Trace the actual Life, Head, Heart, Fate, and Sun lines visible in this photo in Hindi",
             "english": "Detailed visual trace of major lines and mounts in English"
         }},
         "sanyukt_bhavishyafal_aur_umra_ganana": {{
-            "hindi": "Directly answer '{question_topic}' for {user_name} with realistic age milestones calculated from line intersections in Hindi",
+            "hindi": "Directly answer '{question_topic}' for {user_name} with realistic age milestones in Hindi",
             "english": "Direct answer for {question_topic} with age milestones in English"
         }},
         "upay_aur_karm_sudhar": {{
-            "hindi": "Give practical, specific Vedic remedies tailored ONLY to the weak mounts/lines found in this reading in Hindi",
+            "hindi": "Give practical Vedic remedies tailored ONLY to the weak mounts/lines found in this reading in Hindi",
             "english": "Practical Vedic remedies tailored to this reading in English"
         }}
     }}
@@ -367,7 +288,6 @@ async def get_master_bhavishyafal(
                 contents=content_parts,
                 config=types.GenerateContentConfig(temperature=0.95),
             )
-
             clean_json = response.text.replace("```json", "").replace("```", "").strip()
             prediction_result = json.loads(clean_json)
             break
@@ -384,13 +304,7 @@ async def get_master_bhavishyafal(
             conn = sqlite3.connect("users.db")
             conn.execute(
                 "INSERT INTO scan_history (phone, user_name, topic, report_json, created_at) VALUES (?, ?, ?, ?, ?)",
-                (
-                    clean_phone,
-                    user_name,
-                    question_topic,
-                    json.dumps(prediction_result, ensure_ascii=False),
-                    datetime.now().strftime("%d %b %Y, %I:%M %p"),
-                ),
+                (clean_phone, user_name, question_topic, json.dumps(prediction_result, ensure_ascii=False), datetime.now().strftime("%d %b %Y, %I:%M %p")),
             )
             cur = conn.cursor()
             cur.execute("SELECT expires_at, single_credits FROM memberships WHERE phone = ?", (clean_phone,))
@@ -405,12 +319,7 @@ async def get_master_bhavishyafal(
         except Exception as e:
             print(f"Database Error: {e}")
 
-    return {
-        "status": "success",
-        "hands_analyzed": hands_uploaded_count,
-        "hastrekha_report": prediction_result,
-    }
-
+    return {"status": "success", "hands_analyzed": hands_uploaded_count, "hastrekha_report": prediction_result}
 
 @app.get("/check-access/{phone}")
 def check_access(phone: str):
@@ -437,7 +346,6 @@ def check_access(phone: str):
         return {"unlocked": True, "plan": f"Free Scan ({count}/{free_limit})", "type": "free"}
     return {"unlocked": False, "plan": None}
 
-
 @app.get("/history/{phone}")
 def get_history(phone: str):
     conn = sqlite3.connect("users.db")
@@ -448,38 +356,17 @@ def get_history(phone: str):
     )
     rows = cur.fetchall()
     conn.close()
-    items = []
-    for r in rows:
-        items.append({
-            "id": r[0],
-            "user_name": r[1],
-            "topic": r[2],
-            "report": json.loads(r[3]),
-            "created_at": r[4],
-        })
-    return {"status": "success", "history": items}
-
+    return {"status": "success", "history": [{"id": r[0], "user_name": r[1], "topic": r[2], "report": json.loads(r[3]), "created_at": r[4]} for r in rows]}
 
 @app.post("/create-order")
 def create_order(req: OrderReq):
     if not rzp_client:
         raise HTTPException(status_code=500, detail="Razorpay keys missing on server")
-    plans = get_all_plans()
-    plan = plans.get(req.plan_id)
+    plan = get_all_plans().get(req.plan_id)
     if not plan:
         raise HTTPException(status_code=400, detail="Invalid plan")
-    order = rzp_client.order.create({
-        "amount": plan["amount"],
-        "currency": "INR",
-        "payment_capture": 1,
-    })
-    return {
-        "order_id": order["id"],
-        "amount": plan["amount"],
-        "key_id": RAZORPAY_KEY_ID,
-        "plan_name": f"{plan['name']} (₹{plan['amount_inr']})",
-    }
-
+    order = rzp_client.order.create({"amount": plan["amount"], "currency": "INR", "payment_capture": 1})
+    return {"order_id": order["id"], "amount": plan["amount"], "key_id": RAZORPAY_KEY_ID, "plan_name": f"{plan['name']} (₹{plan['amount_inr']})"}
 
 @app.post("/verify-payment")
 def verify_payment(req: VerifyReq):
@@ -490,8 +377,7 @@ def verify_payment(req: VerifyReq):
         "razorpay_payment_id": req.razorpay_payment_id,
         "razorpay_signature": req.razorpay_signature,
     })
-    plans = get_all_plans()
-    plan = plans[req.plan_id]
+    plan = get_all_plans()[req.plan_id]
     conn = sqlite3.connect("users.db")
     if plan["days"] > 0:
         exp = (datetime.now() + timedelta(days=plan["days"])).isoformat()
@@ -511,7 +397,6 @@ def verify_payment(req: VerifyReq):
     conn.close()
     return {"status": "success", "plan": plan["name"]}
 
-
 @app.post("/apply-coupon")
 def apply_coupon(req: CouponReq):
     valid_coupons = [c.strip().upper() for c in get_setting("coupons", "VEDICFREE,ADMIN100,VIP2026").split(",") if c.strip()]
@@ -528,27 +413,74 @@ def apply_coupon(req: CouponReq):
         return {"status": "success"}
     raise HTTPException(status_code=400, detail="Invalid coupon code")
 
-
 @app.post("/admin/dashboard")
 def admin_dashboard(req: AdminLoginReq):
-    if req.password != ADMIN_PASSWORD:
+    if req.password.strip() != ADMIN_PASSWORD:
         raise HTTPException(status_code=401, detail="गलत Admin पासवर्ड!")
-
     conn = sqlite3.connect("users.db")
     cur = conn.cursor()
-
     cur.execute("SELECT key, value FROM system_settings")
     settings = dict(cur.fetchall())
-
     cur.execute("SELECT COUNT(*) FROM scan_history")
     total_scans = cur.fetchone()[0]
-
     cur.execute("SELECT COUNT(DISTINCT phone) FROM scan_history")
     total_users = cur.fetchone()[0]
-
     cur.execute("SELECT COUNT(*) FROM memberships")
     total_members = cur.fetchone()[0]
-
     cur.execute("SELECT id, phone, user_name, topic, created_at FROM scan_history ORDER BY id DESC LIMIT 20")
     recent_scans = [{"id": r[0], "phone": r[1], "user_name": r[2], "topic": r[3], "created_at": r[4]} for r in cur.fetchall()]
+    cur.execute("SELECT phone, plan_name, expires_at, single_credits FROM memberships ORDER BY rowid DESC LIMIT 20")
+    members = [{"phone": r[0], "plan_name": r[1], "expires_at": r[2], "credits": r[3]} for r in cur.fetchall()]
+    conn.close()
+    return {
+        "status": "success",
+        "plans": list(get_all_plans().values()),
+        "settings": settings,
+        "stats": {"total_scans": total_scans, "total_users": total_users, "total_members": total_members},
+        "recent_scans": recent_scans,
+        "members": members,
+    }
 
+@app.post("/admin/update-system")
+def admin_update_system(req: AdminUpdateReq):
+    if req.password.strip() != ADMIN_PASSWORD:
+        raise HTTPException(status_code=401, detail="गलत Admin पासवर्ड!")
+    conn = sqlite3.connect("users.db")
+    for p in req.plans:
+        conn.execute(
+            "UPDATE plans_config SET name=?, amount_inr=?, days=?, credits=?, description=? WHERE plan_id=?",
+            (p["name"], int(p["amount_inr"]), int(p["days"]), int(p["credits"]), p["description"], p["plan_id"]),
+        )
+    for k, v in req.settings.items():
+        conn.execute(
+            "INSERT INTO system_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+            (k, str(v)),
+        )
+    conn.commit()
+    conn.close()
+    return {"status": "success", "message": "सभी प्लान और सिस्टम सेटिंग्स तुरंत अपडेट हो गई हैं!"}
+
+@app.post("/admin/grant-vip")
+def admin_grant_vip(req: AdminGrantReq):
+    if req.password.strip() != ADMIN_PASSWORD:
+        raise HTTPException(status_code=401, detail="गलत Admin पासवर्ड!")
+    phone = req.phone.strip()
+    if not phone:
+        raise HTTPException(status_code=400, detail="मोबाइल नंबर दर्ज करें।")
+    conn = sqlite3.connect("users.db")
+    if req.days > 0:
+        exp = (datetime.now() + timedelta(days=req.days)).isoformat()
+        conn.execute(
+            "INSERT INTO memberships (phone, plan_name, expires_at, single_credits) VALUES (?, ?, ?, ?) "
+            "ON CONFLICT(phone) DO UPDATE SET plan_name=excluded.plan_name, expires_at=excluded.expires_at, single_credits=excluded.single_credits",
+            (phone, f"Admin VIP ({req.days} Days)", exp, req.credits),
+        )
+    else:
+        conn.execute(
+            "INSERT INTO memberships (phone, plan_name, expires_at, single_credits) VALUES (?, ?, NULL, ?) "
+            "ON CONFLICT(phone) DO UPDATE SET plan_name=excluded.plan_name, single_credits=single_credits + ?",
+            (phone, f"Admin Credits ({req.credits})", req.credits, req.credits),
+        )
+    conn.commit()
+    conn.close()
+    return {"status": "success", "message": f"{phone} को प्लान/क्रेडिट दे दिया गया है।"}
