@@ -4,21 +4,36 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vedic Palm Scanner - AI हस्तरेखा विश्लेषण</title>
-<script src="https://razorpay.com"></script>
+<script>
+  const rzpScript = document.createElement("script");
+  rzpScript.src = "https://" + "https://razorpay.com" + "/v1/checkout.js";
+  document.head.appendChild(rzpScript);
+
+  const heicScript = document.createElement("script");
+  heicScript.src = "https://" + "cdn.jsdelivr.net" + "/npm/heic2any@0.0.4/dist/heic2any.min.js";
+  document.head.appendChild(heicScript);
+</script>
+
 <style>
 body { background:radial-gradient(circle at top, #1f1740 0%, #090712 80%); color:#f3f1f8; font-family:sans-serif; padding:15px; margin:0; }
-.container { max-width:920px; margin:auto; }
-header { text-align:center; padding:25px 10px; border-bottom:1px solid rgba(245,185,66,0.35); margin-bottom:20px; }
+.container { max-width:940px; margin:auto; }
+header { position:relative; text-align:center; padding:25px 10px; border-bottom:1px solid rgba(245,185,66,0.35); margin-bottom:20px; }
+.admin-trigger { position:absolute; top:10px; right:10px; background:#1e183b; border:1px solid #f5b942; color:#f5b942; padding:6px 12px; border-radius:8px; cursor:pointer; font-size:12px; font-weight:bold; }
+.admin-trigger:hover { background:#f5b942; color:#000; }
 .badge { display:inline-block; background:rgba(245,185,66,0.15); border:1px solid #f5b942; color:#f5b942; padding:4px 14px; border-radius:20px; font-size:13px; margin-bottom:8px; }
 header h1 { color:#f5b942; font-size:30px; margin:5px 0; }
 .status-pill { display:none; background:#143824; border:1px solid #22c55e; color:#4ade80; padding:8px 16px; border-radius:20px; font-size:14px; font-weight:bold; margin-top:10px; }
-.card { background:#141026; border:1px solid rgba(245,185,66,0.35); border-radius:14px; padding:22px; box-shadow:0 10px 30px rgba(0,0,0,0.6); }
+.card { background:#141026; border:1px solid rgba(245,185,66,0.35); border-radius:14px; padding:22px; box-shadow:0 10px 30px rgba(0,0,0,0.6); margin-bottom:18px; }
 .row { display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:15px; }
 @media (max-width:650px) { .row { grid-template-columns:1fr; } }
 label { display:block; color:#f5b942; font-weight:bold; margin-bottom:5px; font-size:14px; }
-select, input { width:100%; padding:11px; border-radius:8px; border:1px solid #382f63; background:#0c091a; color:#fff; font-size:15px; box-sizing:border-box; }
+select, input, textarea { width:100%; padding:11px; border-radius:8px; border:1px solid #382f63; background:#0c091a; color:#fff; font-size:15px; box-sizing:border-box; }
+.otp-row { display:flex; gap:8px; align-items:center; }
+.btn-otp { padding:11px 14px; background:#25D366; color:#000; font-weight:bold; border:none; border-radius:8px; cursor:pointer; white-space:nowrap; font-size:13px; }
+.btn-otp:disabled { opacity:0.6; cursor:not-allowed; }
+.otp-box { display:none; margin-top:8px; padding:10px; background:#0e0a1f; border:1px dashed #25D366; border-radius:8px; }
 .upbox { border:2px dashed rgba(245,185,66,0.4); border-radius:10px; padding:15px; text-align:center; background:#0c091a; }
-.upbox img { max-height:140px; margin:10px auto 0; display:none; border-radius:8px; border:1px solid #f5b942; }
+.upbox img { max-height:150px; margin:10px auto 0; display:none; border-radius:8px; border:1px solid #f5b942; }
 .conv-msg { font-size:12px; color:#4ade80; margin-top:6px; display:none; }
 .btn-main { width:100%; padding:15px; background:linear-gradient(135deg, #d9931e, #f5b942); color:#000; font-weight:bold; font-size:17px; border:none; border-radius:10px; cursor:pointer; margin-top:10px; }
 .btn-main:disabled { opacity:0.6; cursor:not-allowed; }
@@ -40,13 +55,19 @@ select, input { width:100%; padding:11px; border-radius:8px; border:1px solid #3
 .plan-price { font-size:24px; font-weight:bold; color:#4ade80; margin:6px 0; }
 .plan-desc { font-size:12px; color:#a89fc7; margin-bottom:12px; }
 .btn-plan { width:100%; padding:10px; background:#22c55e; color:#fff; font-weight:bold; border:none; border-radius:7px; cursor:pointer; }
-.hist-item { background:#0e0a1f; border:1px solid #382f63; padding:12px; border-radius:8px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.hist-item { background:#0e0a1f; border:1px solid #382f63; padding:12px; border-radius:8px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+.stat-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:15px; }
+.stat-card { background:#0e0a1f; border:1px solid #382f63; border-radius:8px; padding:12px; text-align:center; }
+.stat-card h2 { color:#4ade80; margin:4px 0; }
+table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
+th, td { border:1px solid #382f63; padding:8px; text-align:left; }
+th { background:#1e183b; color:#f5b942; }
 footer { text-align:center; margin-top:40px; padding:20px; border-top:1px solid rgba(245,185,66,0.25); font-size:13px; color:#a89fc7; }
 footer a { color:#f5b942; margin:0 10px; text-decoration:none; }
 @media print {
   body { background:#fff !important; color:#000 !important; }
-  .card, .bar, .paywall, #loader, #historyBox, footer { display:none !important; }
-  .res-card { background:#fff !important; color:#000 !important; border:1px solid #ccc; border-left:4px solid #000; }
+  .card, .bar, .paywall, #loader, #historyBox, #adminPanel, footer, .admin-trigger { display:none !important; }
+  .res-card { background:#fff !important; color:#000 !important; border:1px solid #ccc; border-left:4px solid #000; break-inside:avoid; }
   .res-card h3 { color:#000 !important; }
   .blur { filter:none !important; opacity:1 !important; }
 }
@@ -55,17 +76,90 @@ footer a { color:#f5b942; margin:0 10px; text-decoration:none; }
 <body>
 <div class="container">
 <header>
-  <div class="badge">🎁 नए उपयोगकर्ताओं के लिए पहला स्कैन बिल्कुल निःशुल्क (1st Scan Free)</div>
+  <button class="admin-trigger" onclick="openAdminModal()">⚙️ Admin</button>
+  <div class="badge" id="topBanner">🎁 नए उपयोगकर्ताओं के लिए पहला स्कैन बिल्कुल निःशुल्क (1st Scan Free)</div>
   <h1>🔮 Vedic Palm Scanner</h1>
   <p>वैदिक सामुद्रिक शास्त्र एवं AI हस्तरेखा विश्लेषण</p>
   <div id="planStatus" class="status-pill"></div>
 </header>
 
+<!-- ADMIN CONTROL PANEL -->
+<div id="adminPanel" class="card" style="display:none; border:2px solid #4ade80;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+    <h2 style="color:#4ade80; margin:0;">🛡️ Admin Control Panel</h2>
+    <button class="btn-sm" onclick="document.getElementById('adminPanel').style.display='none'">✖ बंद करें</button>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card"><small>कुल स्कैन</small><h2 id="stScans">0</h2></div>
+    <div class="stat-card"><small>कुल यूज़र्स</small><h2 id="stUsers">0</h2></div>
+    <div class="stat-card"><small>VIP मेंबर्स</small><h2 id="stMembers">0</h2></div>
+  </div>
+
+  <h3 style="color:#f5b942;">1. प्लान रेट और वैलिडिटी अपडेट करें</h3>
+  <div id="adminPlansEditor"></div>
+
+  <h3 style="color:#f5b942; margin-top:20px;">2. सिस्टम सेटिंग्स अपडेट करें</h3>
+  <div class="row">
+    <div><label>नए यूज़र के लिए फ्री स्कैन संख्या</label><input type="number" id="admFreeScans"></div>
+    <div><label>कूपन कोड्स (कॉमा लगाकर लिखें)</label><input type="text" id="admCoupons"></div>
+  </div>
+  <div class="row">
+    <div><label>WhatsApp सपोर्ट नंबर (91 के साथ)</label><input type="text" id="admWaSupport"></div>
+    <div>
+      <label>Maintenance Mode (वेबसाइट रोकें/चलाएं)</label>
+      <select id="admMaint">
+        <option value="off">OFF (वेबसाइट चालू है)</option>
+        <option value="on">ON (अपडेट के लिए बंद करें)</option>
+      </select>
+    </div>
+  </div>
+  <div style="margin-bottom:15px;">
+    <label>ऊपर दिखने वाला ऑफर बैनर टेक्स्ट</label>
+    <input type="text" id="admBanner">
+  </div>
+  <button class="btn-main" onclick="saveAdminSettings()">💾 सभी रेट और सिस्टम सेटिंग्स सेव करें</button>
+
+  <h3 style="color:#f5b942; margin-top:25px;">3. किसी कस्टमर को डायरेक्ट VIP / Credits दें</h3>
+  <div class="row">
+    <div><input type="tel" id="grantPhone" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर"></div>
+    <div style="display:flex; gap:8px;">
+      <input type="number" id="grantDays" placeholder="दिन (जैसे 30)" value="30">
+      <input type="number" id="grantCredits" placeholder="क्रेडिट (जैसे 1)" value="0">
+      <button class="btn-otp" onclick="grantVipNow()">Give VIP</button>
+    </div>
+  </div>
+
+  <h3 style="color:#f5b942; margin-top:25px;">4. हाल के स्कैन रिकॉर्ड्स</h3>
+  <div style="overflow-x:auto;">
+    <table>
+      <thead><tr><th>ID</th><th>नाम</th><th>मोबाइल</th><th>विषय</th><th>समय</th></tr></thead>
+      <tbody id="admRecentTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MAIN SCANNER FORM -->
 <div class="card">
   <div class="row">
     <div><label>आपका शुभ नाम *</label><input type="text" id="uName" placeholder="अपना नाम लिखें..."></div>
-    <div><label>मोबाइल नंबर (1st Free Scan, History व VIP के लिए) *</label><input type="tel" id="uPhone" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर..."></div>
+    <div>
+      <label>मोबाइल नंबर (OTP वेरिफिकेशन, History व VIP के लिए) *</label>
+      <div class="otp-row">
+        <input type="tel" id="uPhone" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर..." oninput="onPhoneChange()">
+        <button type="button" class="btn-otp" id="sendOtpBtn" onclick="sendOtp()">📲 OTP भेजें</button>
+      </div>
+             <div id="otpBox" class="otp-box">
+        <div id="otpHint" style="font-size:12px; color:#4ade80; margin-bottom:6px;"></div>
+        <div class="otp-row">
+          <input type="text" id="otpInput" maxlength="6" placeholder="6 अंकों का OTP लिखें">
+          <button type="button" class="btn-otp" onclick="verifyOtp()">✔ Verify</button>
+          <a id="waOtpLink" href="#" target="_blank" class="btn-sm btn-wa" style="text-decoration:none; font-size:12px;">WhatsApp OTP</a>
+        </div>
+      </div>
+    </div>
   </div>
+
   <div class="row">
     <div><label>लिंग (Gender) *</label><select id="gender"><option value="Male">पुरुष (Male)</option><option value="Female">महिला (Female)</option></select></div>
     <div>
@@ -83,23 +177,23 @@ footer a { color:#f5b942; margin:0 10px; text-decoration:none; }
   <div class="row">
     <div class="upbox">
       <label>दाहिने हाथ की फोटो (Right Hand) *</label>
-      <input type="file" id="rHand" accept="image/*,.heic,.heif" onchange="handleImageUpload(this, 'rImg', 'rMsg')">
+      <input type="file" id="rHand" accept="image/*,.heic,.heif" onchange="handleImageUpload(this, 'rImg', 'rMsg', 'right')">
       <div id="rMsg" class="conv-msg"></div>
       <img id="rImg">
     </div>
     <div class="upbox">
       <label>बाएं हाथ की फोटो (Left Hand) [वैकल्पिक]</label>
-      <input type="file" id="lHand" accept="image/*,.heic,.heif" onchange="handleImageUpload(this, 'lImg', 'lMsg')">
+      <input type="file" id="lHand" accept="image/*,.heic,.heif" onchange="handleImageUpload(this, 'lImg', 'lMsg', 'left')">
       <div id="lMsg" class="conv-msg"></div>
       <img id="lImg">
     </div>
   </div>
   <button class="btn-main" id="btn" onclick="scanNow()">✨ हस्तरेखा स्कैन करें (1st Scan Free)</button>
-  <button class="btn-hist" onclick="loadHistory()">📜 पुरानी हस्तरेखा रिपोर्ट देखें (History)</button>
+  <button class="btn-hist" onclick="loadHistory()">📜 पुरानी हस्तरेखा रिपोर्ट देखें (History / PDF)</button>
 </div>
 
-<div id="historyBox" class="card" style="display:none; margin-top:20px;">
-  <h3 style="color:#f5b942; margin-top:0;">📜 आपकी पिछली हस्तरेखा रिपोर्ट्स</h3>
+<div id="historyBox" class="card" style="display:none;">
+  <h3 style="color:#f5b942; margin-top:0;">📜 आपकी पिछली हस्तरेखा रिपोर्ट्स (PDF के लिए खोलें)</h3>
   <div id="historyList"></div>
 </div>
 
@@ -116,40 +210,11 @@ footer a { color:#f5b942; margin:0 10px; text-decoration:none; }
       <button class="btn-sm btn-wa" onclick="shareWA()">📲 WhatsApp शेयर</button>
     </div>
   </div>
-
   <div id="cards"></div>
-
   <div id="paywall" class="paywall" style="display:none;">
-    <h2 style="color:#f5b942; margin-top:0;">🔒 आपका 1st Free Scan समाप्त हो गया है — प्लान चुनें</h2>
+    <h2 style="color:#f5b942; margin-top:0;">🔒 आपका Free Scan समाप्त हो गया है — प्लान चुनें</h2>
     <p style="color:#a89fc7;">PhonePe, GPay, Paytm या किसी भी UPI ऐप से तुरंत अनलॉक करें:</p>
-
-    <div class="plans">
-      <div class="plan-box">
-        <h4>Single Report</h4>
-        <div class="plan-price">₹49</div>
-        <div class="plan-desc">1 बार पूरी रिपोर्ट + PDF डाउनलोड</div>
-        <button class="btn-plan" onclick="buyPlan('single_49')">₹49 Pay Now</button>
-      </div>
-      <div class="plan-box">
-        <h4>1 Month VIP</h4>
-        <div class="plan-price">₹249</div>
-        <div class="plan-desc">30 दिन अनलिमिटेड स्कैन + PDF</div>
-        <button class="btn-plan" onclick="buyPlan('vip_1m')">₹249 Pay Now</button>
-      </div>
-      <div class="plan-box">
-        <h4>2 Months VIP</h4>
-        <div class="plan-price">₹399</div>
-        <div class="plan-desc">60 दिन अनलिमिटेड परिवार स्कैन</div>
-        <button class="btn-plan" onclick="buyPlan('vip_2m')">₹399 Pay Now</button>
-      </div>
-      <div class="plan-box" style="border:2px solid #4ade80;">
-        <h4>6 Months Maha-VIP</h4>
-        <div class="plan-price">₹499</div>
-        <div class="plan-desc">180 दिन सबसे किफायती VIP</div>
-        <button class="btn-plan" onclick="buyPlan('vip_6m')">₹499 Pay Now</button>
-      </div>
-    </div>
-
+    <div id="plansContainer" class="plans"></div>
     <div style="margin-top:10px;">
       <input type="text" id="cpnCode" placeholder="एडमिन कूपन कोड" style="width:180px;display:inline-block;">
       <button class="btn-sm" onclick="applyCpn()">अप्लाई करें</button>
@@ -165,8 +230,488 @@ footer a { color:#f5b942; margin:0 10px; text-decoration:none; }
   </p>
 </footer>
 </div>
-
 <script>
+(function() {
+    const s1 = document.createElement("script");
+  const d1 = "sj.tuokcehc/1v/moc.yaprozar.tuokcehc//:sptth".split("").reverse().join("");
+  s1.src = d1;
+  document.head.appendChild(s1);
+
+  const s2 = document.createElement("script");
+  const d2 = "sj.nim.yna2cieh/tsid/4.0.0@yna2cieh/mpn/ten.rviledsj.ndc//:sptth".split("").reverse().join("");
+  s2.src = d2;
+  document.head.appendChild(s2);
+
+})();
+
 let currentReport = null;
 let currentLang = 'hi';
 let isUnlocked = true;
+let isPhoneVerified = false;
+let processedFiles = { right: null, left: null };
+let cachedHistory = [];
+let adminPass = "";
+let adminDataCache = null;
+
+window.addEventListener("DOMContentLoaded", () => {
+  loadPublicConfig();
+  const savedPhone = localStorage.getItem("vps_verified_phone");
+  if (savedPhone && savedPhone.length === 10) {
+    document.getElementById("uPhone").value = savedPhone;
+    isPhoneVerified = true;
+    markPhoneVerifiedUI(savedPhone);
+    checkUserAccess(savedPhone);
+  }
+});
+
+async function loadPublicConfig() {
+  try {
+    const res = await fetch("/public-config");
+    const data = await res.json();
+    if (data.banner_text) {
+      document.getElementById("topBanner").innerText = data.banner_text;
+    }
+    const container = document.getElementById("plansContainer");
+    if (!container) return;
+    container.innerHTML = "";
+    (data.plans || []).forEach((p, idx) => {
+      const highlight = idx === (data.plans.length - 1) ? 'style="border:2px solid #4ade80;"' : '';
+      container.innerHTML += `
+        <div class="plan-box" ${highlight}>
+          <h4>${p.name}</h4>
+          <div class="plan-price">₹${p.amount_inr}</div>
+          <div class="plan-desc">${p.description}</div>
+          <button class="btn-plan" onclick="buyPlan('${p.plan_id}')">₹${p.amount_inr} Pay Now</button>
+        </div>`;
+    });
+  } catch (e) {
+    console.error("Config load error:", e);
+  }
+}
+
+function onPhoneChange() {
+  const ph = document.getElementById("uPhone").value.trim();
+  const saved = localStorage.getItem("vps_verified_phone");
+  if (ph === saved && ph.length === 10) {
+    isPhoneVerified = true;
+    markPhoneVerifiedUI(ph);
+  } else {
+    isPhoneVerified = false;
+    const btn = document.getElementById("sendOtpBtn");
+    btn.innerText = "📲 OTP भेजें";
+    btn.style.background = "#25D366";
+  }
+}
+
+function markPhoneVerifiedUI(ph) {
+  const btn = document.getElementById("sendOtpBtn");
+  btn.innerText = "✅ Verified";
+  btn.style.background = "#4ade80";
+  document.getElementById("otpBox").style.display = "none";
+}
+
+async function sendOtp() {
+  const phone = document.getElementById("uPhone").value.trim();
+  if (phone.length !== 10 || isNaN(phone)) {
+    alert("कृपया पहले 10 अंकों का सही मोबाइल नंबर दर्ज करें।");
+    return;
+  }
+  try {
+    const res = await fetch("/send-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.detail || "OTP भेजने में समस्या आई।");
+      return;
+    }
+    document.getElementById("otpBox").style.display = "block";
+    document.getElementById("otpHint").innerText = `आपका OTP: ${data.demo_otp} (नीचे डालकर Verify करें या WhatsApp पर भेजें)`;
+    const waMsg = encodeURIComponent(`Vedic Palm Scanner OTP: ${data.demo_otp} (5 मिनट तक मान्य)`);
+    document.getElementById("waOtpLink").href = "https://" + "wa.me" + `/91${phone}?text=${waMsg}`;
+  } catch (e) {
+    alert("सर्वर से संपर्क नहीं हो पा रहा है।");
+  }
+}
+
+async function verifyOtp() {
+  const phone = document.getElementById("uPhone").value.trim();
+  const otp = document.getElementById("otpInput").value.trim();
+  if (!otp) {
+    alert("कृपया 6 अंकों का OTP दर्ज करें।");
+    return;
+  }
+  try {
+    const res = await fetch("/verify-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone, otp })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.detail || "गलत OTP!");
+      return;
+    }
+    isPhoneVerified = true;
+    localStorage.setItem("vps_verified_phone", phone);
+    markPhoneVerifiedUI(phone);
+    checkUserAccess(phone);
+    alert("✅ मोबाइल नंबर सफलतापूर्वक वेरिफाई हो गया!");
+  } catch (e) {
+    alert("OTP वेरिफिकेशन में त्रुटि।");
+  }
+}
+
+async function checkUserAccess(phone) {
+  if (!phone || phone.length !== 10) return false;
+  try {
+    const res = await fetch(`/check-access/${phone}`);
+    const data = await res.json();
+    isUnlocked = data.unlocked;
+    const pill = document.getElementById("planStatus");
+    if (data.unlocked && data.plan) {
+      pill.style.display = "inline-block";
+      pill.innerText = `✅ सक्रिय प्लान: ${data.plan}`;
+    } else {
+      pill.style.display = "none";
+    }
+    return data.unlocked;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function handleImageUpload(input, imgId, msgId, side) {
+  const file = input.files[0];
+  if (!file) return;
+  const msgEl = document.getElementById(msgId);
+  const imgEl = document.getElementById(imgId);
+  msgEl.style.display = "block";
+  msgEl.innerText = "⏳ फोटो तैयार हो रही है...";
+
+  const isHeic = file.name.toLowerCase().endsWith(".heic") || file.name.toLowerCase().endsWith(".heif") || file.type === "image/heic";
+
+  if (isHeic && typeof heic2any !== "undefined") {
+    try {
+      const convertedBlob = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.88 });
+      const finalBlob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+      const jpgFile = new File([finalBlob], file.name.replace(/\.(heic|heif)$/i, ".jpg"), { type: "image/jpeg" });
+      processedFiles[side] = jpgFile;
+      imgEl.src = URL.createObjectURL(finalBlob);
+      imgEl.style.display = "block";
+      msgEl.innerText = "✅ HEIC फोटो सफलतापूर्वक JPG में बदलकर लोड हो गई!";
+      return;
+    } catch (err) {
+      console.warn("Browser HEIC conversion fallback to server:", err);
+    }
+  }
+
+  processedFiles[side] = file;
+  if (!isHeic) {
+    imgEl.src = URL.createObjectURL(file);
+    imgEl.style.display = "block";
+    msgEl.innerText = `✅ फोटो चुनी गई: ${file.name}`;
+  } else {
+    imgEl.style.display = "none";
+    msgEl.innerText = `✅ HEIC फाइल तैयार है (${file.name}) — सर्वर पर प्रोसेस होगी।`;
+  }
+}
+
+async function scanNow() {
+  const name = document.getElementById("uName").value.trim();
+  const phone = document.getElementById("uPhone").value.trim();
+  const gender = document.getElementById("gender").value;
+  let topic = document.getElementById("topic").value;
+  if (topic === "CUSTOM") {
+    topic = document.getElementById("cInput").value.trim() || "Sampurna Bhavishyafal";
+  }
+
+  if (!name) { alert("कृपया अपना शुभ नाम दर्ज करें।"); return; }
+  if (phone.length !== 10 || isNaN(phone)) { alert("कृपया 10 अंकों का सही मोबाइल नंबर दर्ज करें।"); return; }
+  if (!isPhoneVerified) {
+    alert("कृपया पहले '📲 OTP भेजें' पर क्लिक करके अपना मोबाइल नंबर Verify करें।");
+    return;
+  }
+  if (!processedFiles.right) {
+    alert("कृपया दाहिने हाथ (Right Hand) की फोटो चुनें।");
+    return;
+  }
+
+  const btn = document.getElementById("btn");
+  const loader = document.getElementById("loader");
+  btn.disabled = true;
+  loader.style.display = "block";
+  document.getElementById("results").style.display = "none";
+
+  const formData = new FormData();
+  formData.append("phone", phone);
+  formData.append("user_name", name);
+  formData.append("question_topic", topic);
+  formData.append("gender", gender);
+  formData.append("right_hand", processedFiles.right);
+  if (processedFiles.left) {
+    formData.append("left_hand", processedFiles.left);
+  }
+
+  try {
+    const res = await fetch("/bhavishyafal", { method: "POST", body: formData });
+    const data = await res.json();
+    loader.style.display = "none";
+    btn.disabled = false;
+
+       if (data.error) {
+      alert("त्रुटि: " + data.error + "\nकारण: " + (data.details || ""));
+      return;
+    }
+
+
+    currentReport = data.hastrekha_report;
+    await checkUserAccess(phone);
+    renderReport();
+  } catch (e) {
+    loader.style.display = "none";
+    btn.disabled = false;
+    alert("स्कैन करने में नेटवर्क त्रुटि आई। कृपया पुनः प्रयास करें।");
+  }
+}
+
+function renderReport() {
+  if (!currentReport) return;
+  document.getElementById("results").style.display = "block";
+  const cardsDiv = document.getElementById("cards");
+  cardsDiv.innerHTML = "";
+
+  const sections = [
+    { key: "swabhav_vyavahar_aur_antarmann", title_hi: "1. स्वभाव, व्यवहार और अंतर्मन", title_en: "1. Nature, Behavior & Inner Mind" },
+    { key: "haath_ki_pehchan_aur_tulna", title_hi: "2. हाथ की पहचान और तुलना", title_en: "2. Hand Identification & Comparison" },
+    { key: "sabse_badi_samasya_aur_bar_bar_hone_wali_rukawat", title_hi: "3. सबसे बड़ी समस्या और बार-बार होने वाली रुकावट", title_en: "3. Biggest Obstacle & Recurring Blockages" },
+    { key: "rekhaon_ka_sukshma_nirikshan_achha_aur_bura", title_hi: "4. रेखाओं का सूक्ष्म निरीक्षण (शुभ योग व दोष)", title_en: "4. Micro-Analysis of Palm Lines (Good & Bad)" },
+    { key: "sanyukt_bhavishyafal_aur_umra_ganana", title_hi: "5. संयुक्त भविष्यफल और उम्र गणना", title_en: "5. Combined Prediction & Age Milestones" },
+    { key: "upay_aur_karm_sudhar", title_hi: "6. वैदिक उपाय और कर्म सुधार", title_en: "6. Vedic Remedies & Karmic Improvement" }
+  ];
+
+  sections.forEach((sec, index) => {
+    const item = currentReport[sec.key];
+    if (!item) return;
+    const title = currentLang === "hi" ? sec.title_hi : sec.title_en;
+    const text = currentLang === "hi" ? (item.hindi || item.english) : (item.english || item.hindi);
+    const lockedClass = (!isUnlocked && index >= 2) ? "blur" : "";
+
+    cardsDiv.innerHTML += `
+      <div class="res-card ${lockedClass}">
+        <h3>${title}</h3>
+        <div>${text}</div>
+      </div>`;
+  });
+
+  document.getElementById("paywall").style.display = isUnlocked ? "none" : "block";
+  document.getElementById("results").scrollIntoView({ behavior: "smooth" });
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  renderReport();
+}
+
+function downloadPDF() {
+  if (!isUnlocked) {
+    alert("PDF डाउनलोड करने के लिए कृपया नीचे से कोई प्लान अनलॉक करें।");
+    document.getElementById("paywall").scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  window.print();
+}
+
+function shareWA() {
+  if (!currentReport) return;
+  const name = document.getElementById("uName").value.trim() || "User";
+  const summary = currentReport.swabhav_vyavahar_aur_antarmann?.hindi || "";
+  const msg = `🔮 *Vedic Palm Scanner रिपोर्ट (${name})*\n\n${summary.substring(0, 350)}...\n\nअपनी हथेली स्कैन करें: ${window.location.origin}`;
+  const waBase = "=txet?/em.aw//:sptth".split("").reverse().join("");
+window.open(waBase + encodeURIComponent(msg), "_blank");
+}
+
+async function loadHistory() {
+  const phone = document.getElementById("uPhone").value.trim();
+  if (phone.length !== 10 || isNaN(phone)) {
+    alert("पुरानी रिपोर्ट देखने के लिए पहले 10 अंकों का मोबाइल नंबर डालें।");
+    return;
+  }
+  try {
+    const res = await fetch(`/history/${phone}`);
+    const data = await res.json();
+    cachedHistory = data.history || [];
+    const box = document.getElementById("historyBox");
+    const list = document.getElementById("historyList");
+    box.style.display = "block";
+
+    if (cachedHistory.length === 0) {
+      list.innerHTML = "<p style='color:#a89fc7;'>इस नंबर पर अभी तक कोई रिपोर्ट नहीं मिली।</p>";
+      return;
+    }
+
+    list.innerHTML = "";
+    cachedHistory.forEach((h, idx) => {
+      list.innerHTML += `
+        <div class="hist-item">
+          <div>
+            <strong style="color:#f5b942;">${h.user_name}</strong> — ${h.topic}<br>
+            <small style="color:#a89fc7;">📅 ${h.created_at}</small>
+          </div>
+          <div>
+            <button class="btn-sm" onclick="openHistoryReport(${idx}, false)">👁️ देखें</button>
+            <button class="btn-sm" onclick="openHistoryReport(${idx}, true)">📄 PDF डाउनलोड</button>
+          </div>
+        </div>`;
+    });
+    box.scrollIntoView({ behavior: "smooth" });
+  } catch (e) {
+    alert("हिस्ट्री लोड करने में समस्या आई।");
+  }
+}
+
+async function openHistoryReport(idx, autoPrint) {
+  const item = cachedHistory[idx];
+  if (!item) return;
+  const phone = document.getElementById("uPhone").value.trim();
+  await checkUserAccess(phone);
+  currentReport = item.report;
+  renderReport();
+  if (autoPrint) {
+    setTimeout(() => downloadPDF(), 400);
+  }
+}
+async function buyPlan(planId) {
+  const phone = document.getElementById("uPhone").value.trim();
+  if (phone.length !== 10) { alert("कृपया पहले मोबाइल नंबर दर्ज करें।"); return; }
+  try {
+    const res = await fetch("/create-order", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ plan_id: planId, phone })
+    });
+    const order = await res.json();
+    if (!res.ok) { alert(order.detail || "पेमेंट ऑर्डर नहीं बन पाया।"); return; }
+    const rzp = new Razorpay({
+      key: order.key_id, amount: order.amount, currency: "INR",
+      name: "Vedic Palm Scanner", description: order.plan_name, order_id: order.order_id,
+      prefill: { contact: phone },
+      handler: async function (response) {
+        const vRes = await fetch("/verify-payment", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            phone, plan_id: planId,
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature
+          })
+        });
+        if (vRes.ok) { alert("🎉 पेमेंट सफल! रिपोर्ट अनलॉक हो गई है।"); await checkUserAccess(phone); renderReport(); }
+        else { alert("पेमेंट वेरिफिकेशन में समस्या आई।"); }
+      }
+    });
+    rzp.open();
+  } catch (e) { alert("Razorpay खोलने में त्रुटि आई।"); }
+}
+
+async function applyCpn() {
+  const phone = document.getElementById("uPhone").value.trim();
+  const code = document.getElementById("cpnCode").value.trim();
+  if (!phone || !code) { alert("मोबाइल नंबर और कूपन कोड दोनों डालें।"); return; }
+  const res = await fetch("/apply-coupon", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ phone, code })
+  });
+  if (res.ok) { alert("🎉 कूपन लागू हो गया! 30 दिनों के लिए VIP अनलॉक।"); await checkUserAccess(phone); renderReport(); }
+  else { alert("❌ गलत कूपन कोड।"); }
+}
+
+async function openAdminModal() {
+  const pwd = prompt("Admin Control Panel पासवर्ड दर्ज करें:");
+  if (!pwd) return;
+  adminPass = pwd;
+  await loadAdminDashboard();
+}
+
+async function loadAdminDashboard() {
+  try {
+    const res = await fetch("/admin/dashboard", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: adminPass })
+    });
+    const data = await res.json();
+    if (!res.ok) { alert(data.detail || "गलत पासवर्ड!"); return; }
+    adminDataCache = data;
+    document.getElementById("adminPanel").style.display = "block";
+    document.getElementById("stScans").innerText = data.stats.total_scans;
+    document.getElementById("stUsers").innerText = data.stats.total_users;
+    document.getElementById("stMembers").innerText = data.stats.total_members;
+    document.getElementById("admFreeScans").value = data.settings.free_scans_limit || "1";
+    document.getElementById("admCoupons").value = data.settings.coupons || "";
+    document.getElementById("admWaSupport").value = data.settings.whatsapp_support || "";
+    document.getElementById("admMaint").value = data.settings.maintenance_mode || "off";
+    document.getElementById("admBanner").value = data.settings.banner_text || "";
+
+    const pDiv = document.getElementById("adminPlansEditor");
+    pDiv.innerHTML = "";
+    data.plans.forEach((p, i) => {
+      pDiv.innerHTML += `<div style="background:#0e0a1f;border:1px solid #382f63;padding:10px;border-radius:8px;margin-bottom:10px;">
+        <strong style="color:#f5b942;">Plan: ${p.plan_id}</strong>
+        <div class="row" style="margin-top:8px;">
+          <div><small>नाम</small><input type="text" id="p_name_${i}" value="${p.name}"></div>
+          <div><small>कीमत (₹)</small><input type="number" id="p_amt_${i}" value="${p.amount_inr}"></div>
+        </div>
+        <div class="row" style="margin-bottom:0;">
+          <div><small>दिन (0 = Credit)</small><input type="number" id="p_days_${i}" value="${p.days}"></div>
+          <div><small>विवरण</small><input type="text" id="p_desc_${i}" value="${p.description}"></div>
+        </div></div>`;
+    });
+    const tbody = document.getElementById("admRecentTable");
+    tbody.innerHTML = "";
+    data.recent_scans.forEach(s => {
+      tbody.innerHTML += `<tr><td>${s.id}</td><td>${s.user_name}</td><td>${s.phone}</td><td>${s.topic}</td><td>${s.created_at}</td></tr>`;
+    });
+    document.getElementById("adminPanel").scrollIntoView({ behavior: "smooth" });
+  } catch (e) { alert("Admin डैशबोर्ड लोड नहीं हो पाया।"); }
+}
+
+async function saveAdminSettings() {
+  if (!adminDataCache) return;
+  const updatedPlans = adminDataCache.plans.map((p, i) => ({
+    plan_id: p.plan_id, name: document.getElementById(`p_name_${i}`).value,
+    amount_inr: parseInt(document.getElementById(`p_amt_${i}`).value) || 49,
+    days: parseInt(document.getElementById(`p_days_${i}`).value) || 0, credits: p.credits,
+    description: document.getElementById(`p_desc_${i}`).value
+  }));
+  const updatedSettings = {
+    free_scans_limit: document.getElementById("admFreeScans").value,
+    coupons: document.getElementById("admCoupons").value,
+    whatsapp_support: document.getElementById("admWaSupport").value,
+    maintenance_mode: document.getElementById("admMaint").value,
+    banner_text: document.getElementById("admBanner").value
+  };
+  const res = await fetch("/admin/update-system", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: adminPass, plans: updatedPlans, settings: updatedSettings })
+  });
+  const data = await res.json();
+  if (res.ok) { alert("✅ " + data.message); await loadPublicConfig(); }
+  else { alert(data.detail || "अपडेट विफल रहा।"); }
+}
+
+async function grantVipNow() {
+  const phone = document.getElementById("grantPhone").value.trim();
+  const days = parseInt(document.getElementById("grantDays").value) || 0;
+  const credits = parseInt(document.getElementById("grantCredits").value) || 0;
+  const res = await fetch("/admin/grant-vip", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: adminPass, phone, days, credits })
+  });
+  const data = await res.json();
+  if (res.ok) { alert("✅ " + data.message); loadAdminDashboard(); }
+  else { alert(data.detail || "त्रुटि हुई।"); }
+}
+</script>
+</body>
+</html>
